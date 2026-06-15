@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TNB — Hub de Conteúdo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#f7f6f3;
+  --surface:#ffffff;
+  --surface2:#f0efe9;
+  --border:rgba(0,0,0,0.09);
+  --border2:rgba(0,0,0,0.18);
+  --text:#181814;
+  --text2:#70706a;
+  --text3:#a8a8a0;
+  --accent:#1a1a14;
+  --accent-fg:#f7f6f3;
+  --green:#1d7a56;
+  --green-bg:#e6f5ee;
+  --amber:#9a6000;
+  --amber-bg:#fdf3dc;
+  --red:#b03030;
+  --red-bg:#fdeaea;
+  --blue:#1a5fa8;
+  --blue-bg:#e8f1fc;
+  --purple:#4a3ab0;
+  --purple-bg:#eeedf8;
+  --r:8px;
+  --rlg:14px;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#141412;
+    --surface:#1e1e1a;
+    --surface2:#252520;
+    --border:rgba(255,255,255,0.08);
+    --border2:rgba(255,255,255,0.16);
+    --text:#f0f0e8;
+    --text2:#8a8a80;
+    --text3:#545450;
+    --accent:#f0f0e8;
+    --accent-fg:#141412;
+    --green:#3db87a;
+    --green-bg:#0d2e1e;
+    --amber:#d4960a;
+    --amber-bg:#2a1e00;
+    --red:#e06060;
+    --red-bg:#2a0f0f;
+    --blue:#5090e0;
+    --blue-bg:#0d1e35;
+    --purple:#8878e0;
+    --purple-bg:#1a1530;
+  }
+}
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:0.5px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:12px;height:50px;position:sticky;top:0;z-index:200}
+.logo{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--text)}
+.logo em{font-style:normal;color:var(--text3);font-weight:400}
+.nav{display:flex;gap:2px;margin-left:auto;align-items:center}
+.nav-btn{font-size:12px;font-family:inherit;padding:5px 12px;border:none;background:none;cursor:pointer;color:var(--text2);border-radius:var(--r);transition:all .13s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--surface2);color:var(--text);font-weight:500}
+.nav-btn i{font-size:15px}
+.header-actions{display:flex;gap:6px;margin-left:12px;padding-left:12px;border-left:0.5px solid var(--border)}
+.btn-sm{font-size:11px;font-family:inherit;padding:5px 11px;border:0.5px solid var(--border2);border-radius:var(--r);background:transparent;cursor:pointer;color:var(--text2);transition:all .12s;display:inline-flex;align-items:center;gap:5px}
+.btn-sm:hover{background:var(--surface2);color:var(--text)}
+.btn-sm.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn-sm.primary:hover{opacity:.85}
+
+/* ── LAYOUT ── */
+.main{max-width:980px;margin:0 auto;padding:1.5rem 1rem 5rem}
+.panel{display:none}.panel.active{display:block}
+
+/* ── DASHBOARD ── */
+.dash-header{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap}
+.dash-title{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.month-filter{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.mf-btn{font-size:11px;font-family:inherit;padding:4px 10px;border:0.5px solid var(--border);border-radius:20px;background:transparent;cursor:pointer;color:var(--text3);transition:all .12s}
+.mf-btn:hover{color:var(--text);border-color:var(--border2)}
+.mf-btn.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+/* stats row */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rlg);padding:1rem 1.125rem}
+.stat-num{font-size:26px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-sub{font-size:11px;margin-top:6px;font-weight:500}
+
+/* chart area */
+.dash-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.chart-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rlg);padding:1rem 1.125rem}
+.chart-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.bar-chart{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.bar-label{width:80px;color:var(--text2);text-align:right;flex-shrink:0;font-size:11px}
+.bar-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .4s ease}
+.bar-val{width:28px;color:var(--text2);font-size:11px;text-align:right}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-svg{flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:6px}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* pipeline */
+.pipeline{display:flex;gap:8px;margin-bottom:10px}
+.pipe-col{flex:1;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rlg);padding:10px 12px;min-height:120px}
+.pipe-col-title{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.pipe-count{background:var(--surface2);font-size:10px;padding:1px 6px;border-radius:10px;color:var(--text2)}
+.pipe-item{font-size:12px;color:var(--text);padding:5px 8px;border-radius:6px;background:var(--surface2);margin-bottom:5px;line-height:1.35;border-left:2px solid transparent}
+.pipe-item.post{border-color:var(--green)}
+.pipe-item.video{border-color:var(--purple)}
+.pipe-item.campanha{border-color:#c06020}
+.pipe-item.palestra{border-color:var(--amber)}
+
+/* activity */
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.act-body{flex:1}
+.act-time{font-size:11px;color:var(--text3);flex-shrink:0}
+
+/* ── FORMS / ITEMS ── */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rlg);padding:1.125rem;margin-bottom:10px}
+.section-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.field-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fg{flex:1;min-width:120px;display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:11px;color:var(--text3)}
+input[type=text],textarea,select{font-size:13px;font-family:inherit;color:var(--text);background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r);padding:8px 11px;outline:none;transition:border-color .13s;width:100%}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--border2)}
+textarea{resize:vertical;min-height:72px}
+select{cursor:pointer}
+.form-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.btn{font-size:12px;font-family:inherit;padding:7px 16px;border:0.5px solid var(--border2);border-radius:var(--r);background:transparent;cursor:pointer;color:var(--text);transition:all .12s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{opacity:.85;background:var(--accent)}
+
+.dias-wrap{display:flex;gap:5px;flex-wrap:wrap}
+.dia-btn{font-size:11px;font-family:inherit;padding:4px 10px;border:0.5px solid var(--border);border-radius:20px;cursor:pointer;background:transparent;color:var(--text3);transition:all .12s}
+.dia-btn.sel{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.counter{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r);padding:10px;text-align:center}
+.counter-num{font-size:20px;font-weight:500}
+.counter-lbl{font-size:10px;color:var(--text3);margin-top:2px}
+
+.item-list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);background:var(--surface)}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:500;font-size:13px;line-height:1.4}
+.item-meta{font-size:11px;color:var(--text3);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.item-obs{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.45}
+.item-actions{display:flex;gap:3px;flex-shrink:0}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:3px;border-radius:5px;line-height:1;display:flex;align-items:center;transition:all .12s}
+.icon-btn:hover{color:var(--text);background:var(--surface2)}
+
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
+.b-video{background:var(--purple-bg);color:var(--purple)}
+.b-post{background:var(--green-bg);color:var(--green)}
+.b-campanha{background:#fdeee6;color:#8a3a10}
+.b-palestra{background:var(--amber-bg);color:var(--amber)}
+.b-noticia{background:var(--blue-bg);color:var(--blue)}
+.b-creator{background:var(--green-bg);color:var(--green)}
+.b-tendencia{background:#fdeee6;color:#8a3a10}
+.b-alta{background:var(--red-bg);color:var(--red)}
+.b-media{background:var(--amber-bg);color:var(--amber)}
+.b-baixa{background:var(--green-bg);color:var(--green)}
+
+.designer-task{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);background:var(--surface);margin-bottom:6px}
+.designer-task input[type=checkbox]{width:15px;height:15px;flex-shrink:0;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+.designer-task-body{flex:1;min-width:0}
+.designer-task-title{font-weight:500;font-size:13px}
+.designer-task-prazo{font-size:11px;color:var(--text3);margin-top:2px}
+.designer-task-brief{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.4}
+.designer-task.done .designer-task-title{text-decoration:line-through;color:var(--text3)}
+
+.empty{color:var(--text3);font-size:13px;padding:2rem 0;text-align:center}
+.page-title{font-size:18px;font-weight:500;margin-bottom:1.25rem;letter-spacing:-.02em}
+
+/* status badge */
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* progress bar simples */
+.prog-wrap{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+
+@media(max-width:640px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .dash-row{grid-template-columns:1fr}
+  .pipeline{flex-direction:column}
+  .nav-btn span{display:none}
+  header{padding:0 .75rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TNB <em>/ hub de conteúdo</em></div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('dash')"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></button>
+    <button class="nav-btn" onclick="switchTab('pauta')"><i class="ti ti-calendar-week"></i><span>Pauta</span></button>
+    <button class="nav-btn" onclick="switchTab('backlog')"><i class="ti ti-list"></i><span>Backlog</span></button>
+    <button class="nav-btn" onclick="switchTab('roteiro')"><i class="ti ti-movie"></i><span>Roteiros</span></button>
+    <button class="nav-btn" onclick="switchTab('ref')"><i class="ti ti-bookmark"></i><span>Refs</span></button>
+    <button class="nav-btn" onclick="switchTab('designer')"><i class="ti ti-palette"></i><span>Designer</span></button>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-sm" onclick="exportData()"><i class="ti ti-download"></i> Salvar backup</button>
+    <label class="btn-sm" style="cursor:pointer"><i class="ti ti-upload"></i> Restaurar<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="panel active" id="panel-dash">
+
+  <div class="dash-header">
+    <div class="dash-title">Visão geral</div>
+    <div class="month-filter" id="month-filter"></div>
+  </div>
+
+  <!-- stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="d-total">0</div>
+      <div class="stat-lbl">Total de itens</div>
+      <div class="prog-wrap"><div class="prog-fill" id="d-prog" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="d-pauta">0</div>
+      <div class="stat-lbl">Na pauta da semana</div>
+      <div class="stat-sub" id="d-pauta-alta" style="color:var(--red)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="d-backlog">0</div>
+      <div class="stat-lbl">No backlog</div>
+      <div class="stat-sub" id="d-roteiro-c" style="color:var(--text3)"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="d-designer">0</div>
+      <div class="stat-lbl">Demandas ao designer</div>
+      <div class="stat-sub" id="d-designer-ok" style="color:var(--green)"></div>
+    </div>
+  </div>
+
+  <!-- gráficos -->
+  <div class="dash-row">
+    <div class="chart-card">
+      <div class="chart-title">Pauta por tipo</div>
+      <div class="bar-chart" id="chart-tipos"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribuição por prioridade</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90" id="donut-svg"></svg>
+        <div class="donut-legend" id="donut-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- pipeline / kanban visual -->
+  <div class="chart-card" style="margin-bottom:10px">
+    <div class="chart-title">Pipeline — pauta da semana</div>
+    <div class="pipeline" id="pipeline-cols"></div>
+  </div>
+
+  <!-- referências e atividade recente -->
+  <div class="dash-row">
+    <div class="chart-card">
+      <div class="chart-title">Referências salvas por tipo</div>
+      <div class="bar-chart" id="chart-refs"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Demandas ao designer</div>
+      <div class="activity-list" id="designer-activity"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ PAUTA ══════════ -->
+<div class="panel" id="panel-pauta">
+  <div class="page-title">Pauta da semana</div>
+  <div class="counters" id="counters-pauta"></div>
+  <div class="card">
+    <div class="section-label">Adicionar pauta</div>
+    <div class="field-row">
+      <div class="fg" style="flex:2"><input type="text" id="p-titulo" placeholder="Título da pauta..."></div>
+      <div class="fg"><select id="p-tipo">
+        <option value="post">Post / carrossel</option>
+        <option value="video">Vídeo curto</option>
+        <option value="campanha">Campanha</option>
+        <option value="palestra">Palestra</option>
+      </select></div>
+    </div>
+    <div class="field-row" style="align-items:flex-end">
+      <div class="fg" style="flex:2">
+        <label>Dia(s) da semana</label>
+        <div class="dias-wrap" id="dias-sel">
+          <button class="dia-btn" onclick="toggleDia(this)">Seg</button>
+          <button class="dia-btn" onclick="toggleDia(this)">Ter</button>
+          <button class="dia-btn" onclick="toggleDia(this)">Qua</button>
+          <button class="dia-btn" onclick="toggleDia(this)">Qui</button>
+          <button class="dia-btn" onclick="toggleDia(this)">Sex</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Mês de referência</label>
+        <select id="p-mes"></select>
+      </div>
+      <div class="fg">
+        <select id="p-prio">
+          <option value="alta">Alta prioridade</option>
+          <option value="media" selected>Média</option>
+          <option value="baixa">Baixa</option>
+        </select>
+      </div>
+    </div>
+    <textarea id="p-obs" placeholder="Ângulo, gancho, referência, observações..."></textarea>
+    <div class="form-actions"><button class="btn primary" onclick="addPauta()"><i class="ti ti-plus"></i> Adicionar</button></div>
+  </div>
+  <div class="item-list" id="lista-pauta"></div>
+</div>
+
+<!-- ══════════ BACKLOG ══════════ -->
+<div class="panel" id="panel-backlog">
+  <div class="page-title">Backlog de conteúdo</div>
+  <div class="counters" id="counters-backlog"></div>
+  <div class="card">
+    <div class="section-label">Adicionar ao backlog</div>
+    <div class="field-row">
+      <div class="fg" style="flex:2"><input type="text" id="b-titulo" placeholder="Ideia ou tema..."></div>
+      <div class="fg"><select id="b-tipo">
+        <option value="post">Post / carrossel</option>
+        <option value="video">Vídeo curto</option>
+        <option value="campanha">Campanha</option>
+        <option value="palestra">Palestra educação fin.</option>
+      </select></div>
+    </div>
+    <div class="field-row">
+      <div class="fg">
+        <label>Mês alvo</label>
+        <select id="b-mes"></select>
+      </div>
+    </div>
+    <textarea id="b-obs" placeholder="Contexto, referência, insight inicial..."></textarea>
+    <div class="form-actions"><button class="btn primary" onclick="addBacklog()"><i class="ti ti-plus"></i> Adicionar</button></div>
+  </div>
+  <div class="item-list" id="lista-backlog"></div>
+</div>
+
+<!-- ══════════ ROTEIROS ══════════ -->
+<div class="panel" id="panel-roteiro">
+  <div class="page-title">Roteiros</div>
+  <div class="card">
+    <div class="section-label">Novo rascunho</div>
+    <div class="field-row">
+      <div class="fg" style="flex:2"><input type="text" id="r-titulo" placeholder="Título do vídeo..."></div>
+      <div class="fg"><select id="r-formato">
+        <option value="reels">Reels / TikTok (até 60s)</option>
+        <option value="shorts">YouTube Shorts</option>
+        <option value="story">Story sequencial</option>
+      </select></div>
+    </div>
+    <input type="text" id="r-hook" placeholder="Gancho de abertura (primeiros 3 segundos)..." style="margin-bottom:8px">
+    <textarea id="r-corpo" placeholder="Roteiro, cenas, falas..." style="min-height:100px"></textarea>
+    <div class="form-actions"><button class="btn primary" onclick="addRoteiro()"><i class="ti ti-device-floppy"></i> Salvar rascunho</button></div>
+  </div>
+  <div class="item-list" id="lista-roteiro"></div>
+</div>
+
+<!-- ══════════ REFERÊNCIAS ══════════ -->
+<div class="panel" id="panel-ref">
+  <div class="page-title">Referências</div>
+  <div class="card">
+    <div class="section-label">Adicionar referência</div>
+    <div class="field-row">
+      <div class="fg" style="flex:2"><input type="text" id="rf-titulo" placeholder="Título ou nome..."></div>
+      <div class="fg"><select id="rf-tipo">
+        <option value="noticia">Notícia / dado</option>
+        <option value="creator">Creator</option>
+        <option value="tendencia">Tendência</option>
+        <option value="campanha">Campanha de marca</option>
+      </select></div>
+    </div>
+    <div class="field-row">
+      <div class="fg"><input type="text" id="rf-url" placeholder="Link (opcional)..."></div>
+      <div class="fg"><input type="text" id="rf-obs" placeholder="Por que salvar..."></div>
+    </div>
+    <div class="form-actions"><button class="btn primary" onclick="addRef()"><i class="ti ti-plus"></i> Salvar</button></div>
+  </div>
+  <div class="item-list" id="lista-ref"></div>
+</div>
+
+<!-- ══════════ DESIGNER ══════════ -->
+<div class="panel" id="panel-designer">
+  <div class="page-title">Demandas para o designer</div>
+  <div class="card">
+    <div class="section-label">Nova demanda</div>
+    <div class="field-row">
+      <div class="fg" style="flex:2"><input type="text" id="d-titulo" placeholder="O que precisa..."></div>
+      <div class="fg"><input type="text" id="d-prazo" placeholder="Prazo (ex: Quinta até 18h)"></div>
+    </div>
+    <textarea id="d-brief" placeholder="Briefing: formato, dimensões, copy definido, referências visuais..."></textarea>
+    <div class="form-actions"><button class="btn primary" onclick="addDesigner()"><i class="ti ti-plus"></i> Adicionar demanda</button></div>
+  </div>
+  <div id="lista-designer"></div>
+</div>
+
+</main>
+
+<script>
+// ── dados e persistência ──
+const KEY='tnb_hub_v2';
+let S={pauta:[],backlog:[],roteiro:[],ref:[],designer:[]};
+let activeMes='todos';
+
+const MESES=[
+  {val:'2026-06',label:'Jun 2026'},
+  {val:'2026-07',label:'Jul 2026'},
+  {val:'2026-08',label:'Ago 2026'},
+  {val:'2026-09',label:'Set 2026'},
+  {val:'2026-10',label:'Out 2026'},
+  {val:'2026-11',label:'Nov 2026'},
+  {val:'2026-12',label:'Dez 2026'},
+];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem(KEY);if(d)S={...S,...JSON.parse(d)}}catch(e){}}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='tnb-dados.json';a.click();URL.revokeObjectURL(a.href);
+}
+
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      S={pauta:[],backlog:[],roteiro:[],ref:[],designer:[],...d};
+      save();renderAll();alert('Dados restaurados!');
+    }catch(err){alert('Arquivo inválido.');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ── helpers ──
+const tipoLabel={post:'Post / carrossel',video:'Vídeo curto',campanha:'Campanha',palestra:'Palestra',noticia:'Notícia / dado',creator:'Creator',tendencia:'Tendência'};
+const tipoBadge={post:'b-post',video:'b-video',campanha:'b-campanha',palestra:'b-palestra',noticia:'b-noticia',creator:'b-creator',tendencia:'b-tendencia'};
+const prioBadge={alta:'b-alta',media:'b-media',baixa:'b-baixa'};
+const fmtLabel={reels:'Reels / TikTok',shorts:'YouTube Shorts',story:'Story'};
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toggleDia(btn){btn.classList.toggle('sel')}
+function getDias(){return[...document.querySelectorAll('#dias-sel .dia-btn.sel')].map(b=>b.textContent).join(', ')||'sem dia'}
+
+function filteredPauta(){
+  if(activeMes==='todos')return S.pauta;
+  return S.pauta.filter(p=>p.mes===activeMes);
+}
+
+// ── mês filter ──
+function buildMonthFilter(){
+  const el=document.getElementById('month-filter');
+  el.innerHTML='<button class="mf-btn active" onclick="setMes(\'todos\',this)">Todos</button>'
+    +MESES.map(m=>`<button class="mf-btn" onclick="setMes('${m.val}',this)">${m.label}</button>`).join('');
+}
+
+function setMes(val,btn){
+  activeMes=val;
+  document.querySelectorAll('.mf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard();
+}
+
+function buildMesSelects(){
+  const opts='<option value="">Sem mês definido</option>'+MESES.map(m=>`<option value="${m.val}">${m.label}</option>`).join('');
+  ['p-mes','b-mes'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts});
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const fp=filteredPauta();
+  const total=fp.length+S.backlog.length+S.roteiro.length+S.ref.length+S.designer.length;
+  const maxTotal=Math.max(total,1);
+
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-prog').style.width=Math.min(100,total*5)+'%';
+  document.getElementById('d-pauta').textContent=fp.length;
+  const alta=fp.filter(p=>p.prio==='alta').length;
+  document.getElementById('d-pauta-alta').textContent=alta?alta+' alta prioridade':'';
+  document.getElementById('d-backlog').textContent=S.backlog.length;
+  document.getElementById('d-roteiro-c').textContent=S.roteiro.length+' roteiro(s)';
+  document.getElementById('d-designer').textContent=S.designer.length;
+  const ok=S.designer.filter(d=>d.done).length;
+  document.getElementById('d-designer-ok').textContent=ok?ok+' entregue(s)':'';
+
+  renderBarChart('chart-tipos',fp);
+  renderDonut(fp);
+  renderPipeline(fp);
+  renderRefChart();
+  renderDesignerActivity();
+}
+
+function renderBarChart(id,items){
+  const el=document.getElementById(id);
+  const tipos=['post','video','campanha','palestra'];
+  const labels={post:'Posts',video:'Vídeos',campanha:'Campanhas',palestra:'Palestras'};
+  const cores={post:'var(--green)',video:'var(--purple)',campanha:'#c06020',palestra:'var(--amber)'};
+  const counts=tipos.map(t=>items.filter(x=>x.tipo===t).length);
+  const max=Math.max(...counts,1);
+  el.innerHTML=tipos.map((t,i)=>`
+    <div class="bar-row">
+      <div class="bar-label">${labels[t]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(counts[i]/max*100)}%;background:${cores[t]}"></div></div>
+      <div class="bar-val">${counts[i]}</div>
+    </div>`).join('');
+}
+
+function renderDonut(items){
+  const svg=document.getElementById('donut-svg');
+  const leg=document.getElementById('donut-legend');
+  const prios=['alta','media','baixa'];
+  const labels={alta:'Alta',media:'Média',baixa:'Baixa'};
+  const cores={alta:'#e06060',media:'#d4960a',baixa:'#3db87a'};
+  const counts=prios.map(p=>items.filter(x=>x.prio===p).length);
+  const total=counts.reduce((a,b)=>a+b,0)||1;
+  const cx=45,cy=45,r=33,stroke=12;
+  let offset=0;
+  const circ=2*Math.PI*r;
+  const segs=prios.map((p,i)=>{
+    const pct=counts[i]/total;
+    const seg={pct,offset,cor:cores[p]};
+    offset+=pct;
+    return seg;
+  });
+  svg.innerHTML=segs.map(s=>`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.cor}" stroke-width="${stroke}"
+      stroke-dasharray="${(s.pct*circ).toFixed(2)} ${circ}"
+      stroke-dashoffset="${(-s.offset*circ).toFixed(2)}"
+      transform="rotate(-90 ${cx} ${cy})"/>`).join('')
+    +(total===0?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="${stroke}"/>`:'');
+  leg.innerHTML=prios.map((p,i)=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${cores[p]}"></div>
+      <span>${labels[p]} <strong>${counts[i]}</strong></span>
+    </div>`).join('');
+}
+
+function renderPipeline(items){
+  const el=document.getElementById('pipeline-cols');
+  const dias=['Seg','Ter','Qua','Qui','Sex'];
+  el.innerHTML=dias.map(dia=>{
+    const its=items.filter(p=>p.dias&&p.dias.includes(dia));
+    return`<div class="pipe-col">
+      <div class="pipe-col-title">${dia}<span class="pipe-count">${its.length}</span></div>
+      ${its.length?its.map(p=>`<div class="pipe-item ${p.tipo}">${esc(p.titulo)}</div>`).join(''):'<div style="font-size:11px;color:var(--text3);padding:4px 0">vazio</div>'}
+    </div>`;
+  }).join('');
+}
+
+function renderRefChart(){
+  const el=document.getElementById('chart-refs');
+  const tipos=['noticia','creator','tendencia','campanha'];
+  const labels={noticia:'Notícias',creator:'Creators',tendencia:'Tendências',campanha:'Campanhas'};
+  const cores={noticia:'var(--blue)',creator:'var(--green)',tendencia:'#c06020',campanha:'var(--purple)'};
+  const counts=tipos.map(t=>S.ref.filter(x=>x.tipo===t).length);
+  const max=Math.max(...counts,1);
+  el.innerHTML=tipos.map((t,i)=>`
+    <div class="bar-row">
+      <div class="bar-label">${labels[t]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(counts[i]/max*100)}%;background:${cores[t]}"></div></div>
+      <div class="bar-val">${counts[i]}</div>
+    </div>`).join('');
+}
+
+function renderDesignerActivity(){
+  const el=document.getElementById('designer-activity');
+  if(!S.designer.length){el.innerHTML='<div class="empty" style="padding:1rem 0">Sem demandas ainda.</div>';return;}
+  el.innerHTML=S.designer.map(d=>`
+    <div class="activity-item">
+      <div class="act-dot" style="background:${d.done?'var(--green)':'var(--amber)'}"></div>
+      <div class="act-body">
+        <strong style="font-size:12px">${esc(d.titulo)}</strong>
+        ${d.prazo?`<div style="font-size:11px;color:var(--text3)"><i class="ti ti-clock" style="font-size:11px;vertical-align:-1px"></i> ${esc(d.prazo)}</div>`:''}
+      </div>
+      <div class="act-time"><span class="badge ${d.done?'b-baixa':'b-media'}">${d.done?'entregue':'pendente'}</span></div>
+    </div>`).join('');
+}
+
+// ── PAUTA ──
+function renderCounters(panel){
+  const ids={pauta:'counters-pauta',backlog:'counters-backlog'};
+  const el=document.getElementById(ids[panel]);if(!el)return;
+  const data=panel==='pauta'?S.pauta:S.backlog;
+  const tipos=['post','video','campanha','palestra'];
+  const labels={post:'Posts',video:'Vídeos',campanha:'Campanhas',palestra:'Palestras'};
+  el.innerHTML=tipos.map(t=>`<div class="counter"><div class="counter-num">${data.filter(x=>x.tipo===t).length}</div><div class="counter-lbl">${labels[t]}</div></div>`).join('');
+}
+
+function renderPauta(){
+  const el=document.getElementById('lista-pauta');
+  if(!S.pauta.length){el.innerHTML='<div class="empty">Nenhuma pauta ainda. Adicione a primeira!</div>';renderCounters('pauta');return;}
+  el.innerHTML=S.pauta.map((p,i)=>`
+    <div class="item">
+      <div class="item-body">
+        <div class="item-title">${esc(p.titulo)}</div>
+        <div class="item-meta">
+          <span class="badge ${tipoBadge[p.tipo]||'b-post'}">${tipoLabel[p.tipo]||p.tipo}</span>
+          <span class="badge ${prioBadge[p.prio]||'b-media'}">${esc(p.prio)}</span>
+          <span>${esc(p.dias)}</span>
+          ${p.mes?`<span style="color:var(--text3)">${MESES.find(m=>m.val===p.mes)?.label||''}</span>`:''}
+        </div>
+        ${p.obs?`<div class="item-obs">${esc(p.obs)}</div>`:''}
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="moveToBacklog(${i})" title="Mover pro backlog"><i class="ti ti-transfer-down"></i></button>
+        <button class="icon-btn" onclick="removePauta(${i})" title="Remover"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('');
+  renderCounters('pauta');
+}
+
+function addPauta(){
+  const t=document.getElementById('p-titulo').value.trim();
+  if(!t){document.getElementById('p-titulo').focus();return;}
+  S.pauta.push({titulo:t,tipo:document.getElementById('p-tipo').value,dias:getDias(),prio:document.getElementById('p-prio').value,mes:document.getElementById('p-mes').value,obs:document.getElementById('p-obs').value.trim(),ts:Date.now()});
+  document.getElementById('p-titulo').value='';
+  document.getElementById('p-obs').value='';
+  document.querySelectorAll('#dias-sel .dia-btn').forEach(b=>b.classList.remove('sel'));
+  save();renderPauta();renderDashboard();
+}
+
+function removePauta(i){if(confirm('Remover esta pauta?')){S.pauta.splice(i,1);save();renderPauta();renderDashboard();}}
+
+function moveToBacklog(i){
+  const p=S.pauta[i];
+  S.backlog.unshift({titulo:p.titulo,tipo:p.tipo,mes:p.mes||'',obs:p.obs||'',ts:Date.now()});
+  S.pauta.splice(i,1);save();renderPauta();renderBacklog();renderDashboard();
+}
+
+// ── BACKLOG ──
+function renderBacklog(){
+  const el=document.getElementById('lista-backlog');
+  if(!S.backlog.length){el.innerHTML='<div class="empty">Backlog vazio. Vai que uma ideia aparece!</div>';renderCounters('backlog');return;}
+  el.innerHTML=S.backlog.map((b,i)=>`
+    <div class="item">
+      <div class="item-body">
+        <div class="item-title">${esc(b.titulo)}</div>
+        <div class="item-meta">
+          <span class="badge ${tipoBadge[b.tipo]||'b-post'}">${tipoLabel[b.tipo]||b.tipo}</span>
+          ${b.mes?`<span style="color:var(--text3)">${MESES.find(m=>m.val===b.mes)?.label||''}</span>`:''}
+        </div>
+        ${b.obs?`<div class="item-obs">${esc(b.obs)}</div>`:''}
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="backlogToPauta(${i})" title="Promover para pauta"><i class="ti ti-transfer-up"></i></button>
+        <button class="icon-btn" onclick="removeBacklog(${i})" title="Remover"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('');
+  renderCounters('backlog');
+}
+
+function addBacklog(){
+  const t=document.getElementById('b-titulo').value.trim();
+  if(!t){document.getElementById('b-titulo').focus();return;}
+  S.backlog.push({titulo:t,tipo:document.getElementById('b-tipo').value,mes:document.getElementById('b-mes').value,obs:document.getElementById('b-obs').value.trim(),ts:Date.now()});
+  document.getElementById('b-titulo').value='';
+  document.getElementById('b-obs').value='';
+  save();renderBacklog();renderDashboard();
+}
+
+function removeBacklog(i){if(confirm('Remover do backlog?')){S.backlog.splice(i,1);save();renderBacklog();renderDashboard();}}
+
+function backlogToPauta(i){
+  const b=S.backlog[i];
+  S.pauta.push({titulo:b.titulo,tipo:b.tipo,dias:'sem dia',prio:'media',mes:b.mes||'',obs:b.obs||'',ts:Date.now()});
+  S.backlog.splice(i,1);save();renderPauta();renderBacklog();renderDashboard();switchTab('pauta');
+}
+
+// ── ROTEIRO ──
+function renderRoteiro(){
+  const el=document.getElementById('lista-roteiro');
+  if(!S.roteiro.length){el.innerHTML='<div class="empty">Nenhum roteiro salvo ainda.</div>';return;}
+  el.innerHTML=S.roteiro.map((r,i)=>`
+    <div class="item">
+      <div class="item-body">
+        <div class="item-title">${esc(r.titulo)}</div>
+        <div class="item-meta">
+          <span class="badge b-video">${fmtLabel[r.formato]||r.formato}</span>
+          ${r.hook?`<span>Gancho: ${esc(r.hook)}</span>`:''}
+        </div>
+        ${r.corpo?`<div class="item-obs">${esc(r.corpo.substring(0,200))}${r.corpo.length>200?'…':''}</div>`:''}
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="alert(S.roteiro[${i}].corpo||'(sem corpo)')" title="Ver completo"><i class="ti ti-eye"></i></button>
+        <button class="icon-btn" onclick="removeRoteiro(${i})" title="Remover"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function addRoteiro(){
+  const t=document.getElementById('r-titulo').value.trim();
+  if(!t){document.getElementById('r-titulo').focus();return;}
+  S.roteiro.push({titulo:t,formato:document.getElementById('r-formato').value,hook:document.getElementById('r-hook').value.trim(),corpo:document.getElementById('r-corpo').value.trim(),ts:Date.now()});
+  document.getElementById('r-titulo').value='';document.getElementById('r-hook').value='';document.getElementById('r-corpo').value='';
+  save();renderRoteiro();
+}
+
+function removeRoteiro(i){if(confirm('Remover este roteiro?')){S.roteiro.splice(i,1);save();renderRoteiro();}}
+
+// ── REFERÊNCIAS ──
+function renderRef(){
+  const el=document.getElementById('lista-ref');
+  if(!S.ref.length){el.innerHTML='<div class="empty">Nenhuma referência salva ainda.</div>';return;}
+  el.innerHTML=S.ref.map((r,i)=>`
+    <div class="item">
+      <div class="item-body">
+        <div class="item-title">${esc(r.titulo)}</div>
+        <div class="item-meta"><span class="badge ${tipoBadge[r.tipo]||'b-noticia'}">${tipoLabel[r.tipo]||r.tipo}</span></div>
+        ${r.obs?`<div class="item-obs">${esc(r.obs)}</div>`:''}
+        ${r.url?`<div style="margin-top:5px"><a href="${esc(r.url)}" target="_blank" style="font-size:12px;color:var(--blue)">${esc(r.url.substring(0,70))}${r.url.length>70?'…':''}</a></div>`:''}
+      </div>
+      <div class="item-actions">
+        ${r.url?`<button class="icon-btn" onclick="window.open('${esc(r.url)}','_blank')" title="Abrir link"><i class="ti ti-external-link"></i></button>`:''}
+        <button class="icon-btn" onclick="removeRef(${i})" title="Remover"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function addRef(){
+  const t=document.getElementById('rf-titulo').value.trim();
+  if(!t){document.getElementById('rf-titulo').focus();return;}
+  S.ref.push({titulo:t,tipo:document.getElementById('rf-tipo').value,url:document.getElementById('rf-url').value.trim(),obs:document.getElementById('rf-obs').value.trim(),ts:Date.now()});
+  document.getElementById('rf-titulo').value='';document.getElementById('rf-url').value='';document.getElementById('rf-obs').value='';
+  save();renderRef();renderDashboard();
+}
+
+function removeRef(i){if(confirm('Remover esta referência?')){S.ref.splice(i,1);save();renderRef();renderDashboard();}}
+
+// ── DESIGNER ──
+function renderDesigner(){
+  const el=document.getElementById('lista-designer');
+  if(!S.designer.length){el.innerHTML='<div class="empty">Nenhuma demanda ainda.</div>';return;}
+  el.innerHTML=S.designer.map((d,i)=>`
+    <div class="designer-task ${d.done?'done':''}">
+      <input type="checkbox" ${d.done?'checked':''} onchange="toggleDesigner(${i})" aria-label="Marcar como concluído">
+      <div class="designer-task-body">
+        <div class="designer-task-title">${esc(d.titulo)}</div>
+        ${d.prazo?`<div class="designer-task-prazo"><i class="ti ti-clock" style="font-size:11px;vertical-align:-1px"></i> ${esc(d.prazo)}</div>`:''}
+        ${d.brief?`<div class="designer-task-brief">${esc(d.brief.substring(0,200))}${d.brief.length>200?'…':''}</div>`:''}
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="removeDesigner(${i})" title="Remover"><i class="ti ti-x"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function addDesigner(){
+  const t=document.getElementById('d-titulo').value.trim();
+  if(!t){document.getElementById('d-titulo').focus();return;}
+  S.designer.push({titulo:t,prazo:document.getElementById('d-prazo').value.trim(),brief:document.getElementById('d-brief').value.trim(),done:false,ts:Date.now()});
+  document.getElementById('d-titulo').value='';document.getElementById('d-prazo').value='';document.getElementById('d-brief').value='';
+  save();renderDesigner();renderDashboard();
+}
+
+function toggleDesigner(i){S.designer[i].done=!S.designer[i].done;save();renderDesigner();renderDashboard();}
+function removeDesigner(i){if(confirm('Remover esta demanda?')){S.designer.splice(i,1);save();renderDesigner();renderDashboard();}}
+
+// ── tabs ──
+const TAB_ORDER=['dash','pauta','backlog','roteiro','ref','designer'];
+function switchTab(tab){
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',TAB_ORDER[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+}
+
+function renderAll(){
+  renderDashboard();renderPauta();renderBacklog();renderRoteiro();renderRef();renderDesigner();
+}
+
+// ── init ──
+load();
+buildMonthFilter();
+buildMesSelects();
+renderAll();
+</script>
+</body>
+</html>
